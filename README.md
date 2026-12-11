@@ -4,6 +4,8 @@
 
 # OBD Dash
 
+[![CI](https://github.com/bilalhq/OBD-Dash/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bilalhq/OBD-Dash/actions/workflows/ci.yml?query=branch%3Amain)
+
 An Android dashboard for Bluetooth ELM327 OBD-II adapters, built with Kotlin and Jetpack Compose.
 
 <details>

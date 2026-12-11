@@ -64,7 +64,7 @@ The tiles shown here were picked under **Profile → Android Auto tiles**, with 
 - **Emissions readiness** on the Trouble codes tab: shows which of the car's emissions self-tests (catalyst, evap, O2 sensors, EGR and so on, or the diesel set) have finished since codes were last cleared, so you can tell whether the car is ready for an inspection. Also shown on the car screen's Codes list
 - **Trips** tab: a trip is recorded automatically each time you connect, with distance, duration, average and max speed, max RPM, and fuel used and economy estimated from the MAF sensor. Tap a trip for its detail page: extra stats (idle time, average RPM, max coolant, fuel level), a time-by-speed breakdown, and full-trip graphs of speed, RPM, throttle, load, fuel rate, temperatures, fuel level and battery that you can drag across to read every value at one moment. Each trip keeps a once-a-second CSV log (including GPS position) you can export through the share sheet. The current trip is saved every 30 s so a crash doesn't lose it
 - **Trip map:** with location allowed, each trip's route is recorded from the phone's GPS and drawn on an OpenStreetMap map on the trip's page, coloured by speed, with the graph cursor shown on the map. Optional: without location access, trips record as before
-- **Driving score:** each trip gets a 0–100 score. Hard braking and hard acceleration cost the most and are marked on the speed graph; time above 75% of the redline and idling beyond 20% of the trip cost a little. Trips recorded before this version are scored from their logs
+- **Driving score:** each trip gets a 0–100 score. Hard braking and hard acceleration cost the most and are marked on the speed graph; time above 75% of the redline and idling beyond 20% of the trip cost a little. Older trips are scored from their logs
 - **Trip history:** totals for this week, month, year or all time (trips, distance, driving time, fuel, cost, economy, average score, longest trip), with a distance chart, and arrows to step back through earlier weeks, months and years. Demo trips aren't counted
 - **Fuel cost:** set a fuel price (per litre or gallon) and currency under **Profile → Fuel price**, and each trip and the history show what the fuel cost. Each trip keeps the price set when it was recorded
 - Demo mode with a simulated drive (plus sample trouble codes), so you can try it without a car
@@ -150,6 +150,13 @@ app/src/main/java/com/obddash/
   ui/Common.kt           shared cards and unit formatting
   ui/Dashboard.kt        dashboard layout and stat tiles
   ui/Gauge.kt            arc gauge drawn on a Canvas
+
+app/src/test/java/com/obddash/
+  ProfileTest.kt         car profile (redline, fuel price, saving) and VIN decoding
+  obd/                   OBD reply, trouble-code and readiness parsers
+  trips/                 driving score and trip storage
+
+.github/workflows/ci.yml   tests, lint and release build on GitHub Actions
 ```
 
 To add a new reading, add an entry to `Pid` with its mode-01 code, range and decode formula. It appears as a tile automatically.

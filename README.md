@@ -85,6 +85,22 @@ Download `OBD-Dash.apk` from the [latest release](https://github.com/bilalhq/OBD
 
 Minimum Android version: 8.0 (API 26).
 
+### Tests and checks
+```
+./gradlew testDebugUnitTest lintRelease
+```
+Unit tests cover the OBD reply, trouble-code, readiness and VIN parsers, the driving score and trip storage. GitHub Actions runs the tests, lint and a release build on every push and pull request.
+
+### Release build
+Release builds are minified with R8, can't be debugged, and are signed with the key named in `keystore.properties` in the project root. That file and the keystore stay out of git:
+```
+storeFile=C:/path/to/obd-dash-release.jks
+storePassword=…
+keyAlias=obddash
+keyPassword=…
+```
+Then run `./gradlew assembleRelease`; the APK is `app/build/outputs/apk/release/app-release.apk`. Without `keystore.properties` the release APK is built unsigned. Every release must be signed with the same key, or Android refuses to install it over the previous version.
+
 ## Using it
 1. Plug the adapter into the car's OBD-II port and turn the ignition on.
 2. Pair the adapter in Android **Settings → Bluetooth**. The PIN is usually `1234` or `0000`.

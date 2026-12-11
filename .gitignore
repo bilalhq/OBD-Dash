@@ -10,3 +10,8 @@
 .cxx/
 .kotlin/
 /tools/
+
+# Release signing (never commit)
+keystore.properties
+*.jks
+*.keystore

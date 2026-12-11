@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.PI
@@ -149,6 +151,21 @@ data class UiState(
 class ObdController(app: Application) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /**
+     * Trip files are written on this single background thread, so disk I/O never stalls the UI
+     * or the polling loop, and writes land in the order they were made.
+     */
+    private val storeDispatcher = Executors.newSingleThreadExecutor { r -> Thread(r, "trip-store") }
+        .asCoroutineDispatcher()
+
+    /** Runs [write] on [storeDispatcher] and publishes the trip list it returns (unchanged if it fails). */
+    private fun writeTrips(write: () -> List<Trip>) {
+        scope.launch(storeDispatcher) {
+            val trips = runCatching(write).getOrNull() ?: return@launch
+            _state.update { it.copy(trips = trips) }
+        }
+    }
 
     private val prefs = app.getSharedPreferences("obddash", Context.MODE_PRIVATE)
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
@@ -503,19 +520,19 @@ class ObdController(app: Application) {
 
     private fun publish(values: Map<Pid, Float>, voltage: Float?, rate: Float, raw: Map<Int, String>) {
         val r = recorder
-        var trips: List<Trip>? = null
         if (r != null) {
             r.update(values, voltage)
             val now = SystemClock.elapsedRealtime()
             if (now - lastAutosave >= AUTOSAVE_MS) {
                 lastAutosave = now
-                trips = runCatching { tripStore.upsert(r.snapshot()) }.getOrNull()
+                val snapshot = r.snapshot()
+                writeTrips { tripStore.upsert(snapshot) }
             }
         }
         _state.update {
             it.copy(
                 values = values, voltage = voltage, readingsPerSec = rate, rawValues = raw,
-                tripDistanceKm = r?.distanceKm ?: 0.0, tripFuelLiters = r?.fuelLiters, trips = trips ?: it.trips,
+                tripDistanceKm = r?.distanceKm ?: 0.0, tripFuelLiters = r?.fuelLiters,
             )
         }
     }
@@ -596,16 +613,15 @@ class ObdController(app: Application) {
         val r = recorder ?: return
         recorder = null
         val trip = r.finish()
-        val trips = runCatching {
-            if (trip != null) tripStore.upsert(trip) else tripStore.delete(r.id)
-        }.getOrDefault(_state.value.trips)
-        _state.update { it.copy(trips = trips, recordingTripId = null, tripDistanceKm = 0.0, tripFuelLiters = null) }
+        _state.update { it.copy(recordingTripId = null, tripDistanceKm = 0.0, tripFuelLiters = null) }
+        writeTrips { if (trip != null) tripStore.upsert(trip) else tripStore.delete(r.id) }
     }
 
     fun deleteTrip(id: Long) {
         if (id == _state.value.recordingTripId) return
-        val trips = runCatching { tripStore.delete(id) }.getOrDefault(_state.value.trips)
-        _state.update { it.copy(trips = trips) }
+        // Hide it straight away; the file delete follows on the store thread.
+        _state.update { s -> s.copy(trips = s.trips.filterNot { it.id == id }) }
+        writeTrips { tripStore.delete(id) }
     }
 
     /** Call when location permission may have just been granted, so a running trip starts recording its route. */
@@ -645,8 +661,7 @@ class ObdController(app: Application) {
             // Don't overwrite a trip that changed (e.g. was deleted) while we were reading logs.
             val current = _state.value.trips.associateBy { it.id }
             val still = scored.filter { current.containsKey(it.id) && current[it.id]?.score == null }
-            val trips = runCatching { tripStore.upsertAll(still) }.getOrNull() ?: return@launch
-            _state.update { it.copy(trips = trips) }
+            if (still.isNotEmpty()) writeTrips { tripStore.upsertAll(still) }
         }
     }
 

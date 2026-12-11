@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): only alpha is used, the launcher supplies the colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- gauge track, faint -->
+    <path
+        android:pathData="M37,71 A24,24 0 1,1 71,71"
+        android:strokeColor="#59000000"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <!-- gauge value -->
+    <path
+        android:pathData="M37,71 A24,24 0 0,1 54,30"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <!-- needle -->
+    <path
+        android:pathData="M54,54 L66,40"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54,54 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>

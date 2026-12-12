@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="OBD Dash: live engine data from any ELM327 adapter, on your phone and your car's screen. Shows the Android Auto dashboard, the phone dashboard, and a trip page with its route on a map and a driving score.">
+  <img src="screenshots/banner.png" alt="OBD Dash: live engine data from any ELM327 adapter, on your phone and your car's screen. Shows the Android Auto dashboard in its day theme, the phone dashboard in the dark theme, and a trip page with its route on a map in the light theme.">
 </p>
 
 # OBD Dash
